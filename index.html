@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Feed Fan-Out Calculator: Can You Reach 20 Million Followers in 30 Seconds?</title>
+<meta name="description" content="Try a news feed system design interview question. Change the audience, spare writes per second, and freshness deadline to see when fan-out on write falls behind.">
+<link rel="canonical" href="https://vikram-santhosh.github.io/news-feed-fanout-calculator/">
+<style>
+:root{color-scheme:light;font-family:"Inter",system-ui,sans-serif;line-height:1.55;color:#172c32;background:#f6f8f7}
+*{box-sizing:border-box}
+body{margin:0}
+main{max-width:960px;margin:0 auto;padding:44px 24px 64px}
+h1,h2,h3,p{margin:0 0 .75rem}
+h1{font-size:clamp(2.3rem,7vw,4rem);line-height:1.02;letter-spacing:-.055em}
+h2{font-size:1.55rem;letter-spacing:-.035em}
+header p{max-width:65ch}
+header{margin-bottom:28px}
+.layout,.lesson{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+form,.result{padding:clamp(20px,4vw,34px);border-radius:12px}
+form{background:white;border:1px solid #cad6d2}
+label{display:block;font-weight:650;font-size:1rem}
+input{display:block;width:100%;margin:4px 0 14px;padding:9px 12px;font:inherit;color:inherit;border:1px solid #80918e;border-radius:5px}
+button{font:inherit;font-weight:700;color:white;background:#096452;border:0;border-radius:5px;padding:10px 20px;cursor:pointer}
+:focus-visible{outline:3px solid #c16916;outline-offset:2px}
+.result{background:#173f3a;color:#f6fff9}
+.answer{font-size:clamp(2.1rem,5vw,3.35rem);line-height:1.1;font-weight:700;margin:1rem 0 .5rem}
+.meter{height:16px;margin:12px 0;background:#42645e;border-radius:3px;overflow:hidden}
+.fill{height:100%;width:15%;background:#8ee4b1}
+.note{font-size:.92rem}
+.result strong{color:#bef8d1}
+.worked{max-width:72ch;margin:32px 0}
+.lesson{grid-template-columns:minmax(140px,210px) minmax(0,1fr);align-items:center;background:#e5eeea;border-radius:12px;padding:24px}
+video{display:block;width:100%;border-radius:6px;background:#142b30}
+a{color:#075d4e;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:650}
+@media(max-width:660px){main{padding:30px 16px}.layout,.lesson{grid-template-columns:1fr}.lesson video{max-width:210px}.layout{gap:12px}}
+</style>
+</head>
+<body><main>
+<header><h1>News feed fan-out calculator</h1><p>Can one post reach 20 million followers in 30 seconds? Change the write budget and see how many readers can get a prepared feed entry before the deadline.</p></header>
+<div class="layout">
+<form id="scenario"><h2>Your scenario</h2>
+<label for="audience">Eligible followers</label><input id="audience" type="number" min="1" max="9007199254740991" step="1" value="20000000" required>
+<label for="coverage">Audience to reach (%)</label><input id="coverage" type="number" min="0" max="100" step="any" value="99" required>
+<label for="rate">Spare feed-entry writes per second</label><input id="rate" type="number" min="0" step="any" value="100000" required>
+<label for="deadline">Freshness deadline (seconds)</label><input id="deadline" type="number" min="0" step="any" value="30" required>
+<button type="submit">Calculate</button></form>
+<section class="result" aria-live="polite" aria-atomic="true"><h2>Time to reach the target</h2>
+<p class="answer" id="time">198 seconds</p><p id="verdict">Full push misses the 30-second deadline.</p>
+<div class="meter" aria-hidden="true"><div class="fill" id="fill"></div></div>
+<p id="reach"><strong>15%</strong> of all eligible followers can get an entry in time.</p>
+<p class="note" id="budget">The target takes 19,800,000 feed-entry writes. Finishing on time requires 660,000 spare writes per second.</p></section>
+</div>
+<noscript><p>The results above show the starting scenario. Enable JavaScript to calculate another one.</p></noscript>
+<section class="worked"><h2>Why the starting scenario misses</h2>
+<p>At 100,000 spare writes per second, the store can prepare 3 million entries in 30 seconds. To reach 99% of 20 million followers, it owes 19.8 million entries. Even with an empty queue, the last of those entries takes 198 seconds.</p>
+<p>This estimate assumes one write per eligible follower and a steady rate after ordinary traffic is served. A queue can absorb the burst while the store catches up. Another option is to cache the author's recent posts and merge them into a follower's feed at read time. What happens to read latency if that follower subscribes to 200 such authors?</p></section>
+<section class="lesson"><video controls playsinline preload="none" poster="preview.jpg" aria-label="Captioned lesson preview about news feed fan-out"><source src="fanout-preview.mp4" type="video/mp4"></video>
+<div><h2>Would Kafka fix the burst?</h2><p>Watch the 67-second excerpt from Vikram Santhosh's news feed lesson. Follow the post from the queue to the feed store, then decide which part of the system needs to change.</p><a href="https://www.udemy.com/course/staff-system-design-interview-part-1-feeds-chat-real-time/">Explore the visual system design interview course on Udemy</a></div></section>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const format = new Intl.NumberFormat('en-US', {maximumSignificantDigits: 6});
+const form = byId('scenario');
+form.addEventListener('input', event => {
+  event.target.setCustomValidity('');
+  byId('time').textContent = 'Ready to calculate';
+  byId('verdict').textContent = 'Calculate to see the result for these inputs.';
+  byId('fill').style.width = '0%';
+  byId('reach').textContent = '';
+  byId('budget').textContent = '';
+});
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  const audience = byId('audience').valueAsNumber;
+  const coverage = byId('coverage').valueAsNumber;
+  const rate = byId('rate').valueAsNumber;
+  const deadline = byId('deadline').valueAsNumber;
+  for (const id of ['coverage', 'deadline']) {
+    if (byId(id).valueAsNumber <= 0) {
+      byId(id).setCustomValidity('Enter a value greater than zero.');
+      byId(id).reportValidity();
+      return;
+    }
+  }
+  const entries = Math.max(1, Math.ceil(audience * (coverage / 100)));
+  const time = entries / rate;
+  const needed = entries / deadline;
+  const reached = Math.min(audience, Math.floor(rate * deadline));
+  const percent = reached / audience * 100;
+  if (!Number.isFinite(needed) || (rate > 0 && !Number.isFinite(time))) {
+    byId('time').textContent = 'Outside numeric range';
+    byId('verdict').textContent = 'Try less extreme inputs.';
+    return;
+  }
+  byId('time').textContent = rate === 0 ? 'No spare capacity' : format.format(time) + ' seconds';
+  byId('verdict').textContent = 'Full push ' + (time <= deadline ? 'meets' : 'misses') + ' the ' + format.format(deadline) + '-second deadline.';
+  byId('fill').style.width = percent + '%';
+  byId('reach').textContent = format.format(percent) + '% of all eligible followers can get an entry in time.';
+  byId('budget').textContent = 'The target takes ' + format.format(entries) + ' feed-entry writes. Finishing on time requires ' + format.format(needed) + ' spare writes per second.';
+});
+</script></body></html>
