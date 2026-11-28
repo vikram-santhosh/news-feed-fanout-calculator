@@ -13,6 +13,14 @@ function paragraph(text) {
   return p;
 }
 
+function showWalkthrough(link, walkthrough) {
+  link.hidden = !walkthrough;
+  if (walkthrough) {
+    link.href = walkthrough.url;
+    link.textContent = walkthrough.label;
+  }
+}
+
 function showQuestion(moveFocus = true) {
   const { round, roundIndex, withinRound, item } = entries[index];
   el('result').hidden = true;
@@ -42,7 +50,7 @@ el('question').addEventListener('submit', event => {
   event.preventDefault();
   const input = el('question').querySelector('input:checked');
   if (!input || picks.length !== index) return;
-  const {item, withinRound} = entries[index];
+  const {item, withinRound, round} = entries[index];
   const answer = item.choices[Number(input.value)];
   picks.push(answer);
   el('progress').value = picks.length;
@@ -50,6 +58,7 @@ el('question').addEventListener('submit', event => {
   el('selected').textContent = answer.answer;
   el('grade').textContent = answer.level;
   el('reason').textContent = answer.why;
+  showWalkthrough(el('answer-walkthrough'), round.walkthrough?.afterQuestion === withinRound && round.walkthrough);
   el('alternatives').replaceChildren();
   for (const option of item.choices) {
     const heading = document.createElement('h3');
@@ -75,6 +84,7 @@ function showResults(overall) {
   el('result-label').textContent = overall ? 'All five rounds · Overall practice verdict' : 'Round ' + (roundIndex + 1) + ' · ' + round.name;
   el('verdict').textContent = avg >= 1.6 ? 'Staff' : avg >= 0.8 ? 'Senior' : 'No Hire';
   el('summary').textContent = counts.Staff + ' Staff · ' + counts.Senior + ' Senior · ' + counts['No Hire'] + ' No Hire. ' + points + ' of ' + (2 * answers.length) + ' practice points.';
+  showWalkthrough(el('round-walkthrough'), !overall && round.walkthrough);
   el('review').replaceChildren();
   answers.forEach((answer, i) => {
     const details = document.createElement('details');

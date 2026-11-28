@@ -1,6 +1,11 @@
 const rounds = [
   {
     "name": "Feeds under pressure",
+    "walkthrough": {
+      "afterQuestion": 0,
+      "url": "../#kafka-walkthrough",
+      "label": "Would Kafka fix the burst? Watch the 67-second walkthrough."
+    },
     "questions": [
       {
         "title": "When one author eats the write budget",
