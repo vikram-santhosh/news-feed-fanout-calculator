@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Would You Hire This Design? A Chat System Design Interview Quiz</title>
+<meta name="description" content="A chat message gets sent twice. Make five system design decisions and see how your answers score on a Staff, Senior, or No Hire practice rubric.">
+<link rel="canonical" href="https://vikram-santhosh.github.io/news-feed-fanout-calculator/chat-interview/">
+<style>
+:root{font:17px/1.5 "Inter",system-ui,sans-serif;color:#192732;background:#f4f6f5;color-scheme:light}
+*{box-sizing:border-box}
+main{margin:0 auto;max-width:850px;padding:48px 22px 64px}
+h1,h2,h3,p{margin:0 0 .8rem}
+h1{font-size:clamp(2.45rem,7vw,4.6rem);line-height:1.01;letter-spacing:-.065em;max-width:690px}
+h2{font-size:clamp(1.4rem,3vw,1.85rem);line-height:1.17;letter-spacing:-.035em}
+h3{font-size:1.12rem;line-height:1.35}
+header p{max-width:64ch}
+.context{font-weight:700;color:#315a4c;margin-bottom:10px}
+.round{background:white;border:1px solid #c3d1cc;border-radius:16px;padding:clamp(20px,4vw,36px);margin-top:26px}
+.progress{display:flex;align-items:center;gap:14px;color:#456657;font-size:.88rem;font-weight:650;margin-bottom:16px}
+progress{accent-color:#23644e;width:100px;height:8px}
+fieldset{border:0;padding:0;margin:1rem 0}
+legend{padding:0;font-weight:650;margin-bottom:9px}
+label{display:flex;gap:.75rem;align-items:flex-start;border:1px solid #b9c9c1;border-radius:8px;padding:11px 13px;margin-bottom:8px;cursor:pointer}
+label:hover{background:#eff6f2}
+label:has(input:checked){background:#e3f2e9;border-color:#286546}
+input{accent-color:#18583b;margin:.35em 0 0;flex:none}
+button,.cta{font:inherit;font-weight:650;padding:10px 17px;border-radius:6px;cursor:pointer}
+button{border:1px solid #184e39;background:#184e39;color:white}
+.secondary{background:white;color:#234638;border-color:#adbbb4}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ac6619;outline-offset:3px}
+.actions{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+#feedback{padding-block:.35rem}
+details{border-top:1px solid #d2ddd7;padding:12px 0}
+summary{cursor:pointer;font-weight:650}
+details p{margin:.65rem 0 0}
+.muted{color:#465954}
+a{color:#14573e}
+.cta{display:inline-block;background:#194e3c;color:white;text-decoration:none}
+.study{border-top:1px solid #cbd6cf;margin-top:20px;padding-top:19px}
+[hidden]{display:none!important}
+@media(max-width:600px){main{padding:26px 13px 42px}.round{padding:18px}.actions{gap:10px}}
+</style>
+</head>
+<body><main>
+<header><p class="context">Chat system design interview quiz</p><h1>Would you hire this design?</h1>
+<p>Dana hits Send just as her train enters a tunnel. Her phone retries. How many messages should Chen see? Make five calls, then get a <strong>Staff, Senior, or No Hire</strong> verdict for this round.</p></header>
+<section class="round" aria-label="Mock interview">
+<noscript>Enable JavaScript to take the quiz. Your answers are scored in your browser.</noscript>
+<form id="question" hidden>
+<div class="progress"><span id="position"></span><progress id="progress" max="5" aria-label="Question number"></progress></div>
+<h2 id="topic" tabindex="-1"></h2><p id="prompt"></p>
+<fieldset><legend>What would you do?</legend><div id="choices"></div></fieldset>
+<div class="actions"><button type="submit" id="next">Next question</button><button type="button" class="secondary" id="back" hidden>Back</button></div>
+</form>
+<section id="result" hidden aria-label="Your results">
+<p class="context">Your practice verdict</p><h2 id="verdict" tabindex="-1"></h2><p id="summary"></p>
+<h3>Your interview debrief</h3><div id="review"></div>
+<details><summary>How this round is scored</summary><p>Each supported decision earns one point. Staff takes at least four points, including both follow-ups on retry windows and reconnect recovery. Senior takes at least three points. Zero to two points earns No Hire for this scenario. Real interviews also assess how you explain and adapt your design.</p></details>
+<div class="study"><h3>Practice the full chat interview</h3><p>Watch the send, retry, and reconnect paths on the diagram in Vikram Santhosh’s Udemy course.</p><div class="actions"><a class="cta" href="https://www.udemy.com/course/staff-system-design-interview-part-1-feeds-chat-real-time/?couponCode=STAFF-BLACK-FRIDAY">See the visual course on Udemy</a><button type="button" class="secondary" id="restart">Try again</button></div></div>
+</section></section>
+<script src="quiz.js" defer></script></main></body></html>
