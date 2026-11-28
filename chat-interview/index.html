@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Check Your Staffiness | Chat System Design Interview Quiz</title>
-<meta name="description" content="A chat message gets sent twice. Make five system design decisions and see how your answers score on a Staff, Senior, or No Hire practice rubric.">
+<title>Check Your Staffiness | 25 System Design Interview Questions</title>
+<meta name="description" content="Five rounds of system design interview questions. Get a Staff, Senior, or No Hire practice verdict and an explanation after every decision.">
 <link rel="canonical" href="https://vikram-santhosh.github.io/news-feed-fanout-calculator/chat-interview/">
 <style>
 :root{font:17px/1.5 "Inter",system-ui,sans-serif;color:#192732;background:#f4f6f5;color-scheme:light}
@@ -43,20 +43,22 @@ a{color:#14573e}
 </style>
 </head>
 <body><main>
-<header><p class="context">Chat system design interview quiz</p><h1>Check Your Staffiness</h1>
-<p>Five system design decisions. Would your answers land at <strong>Staff, Senior, or No Hire</strong>?<br>Dana hits Send just as her train enters a tunnel. Her phone retries. You design what happens next.</p></header>
-<section class="round" aria-label="Mock interview">
+<header><p class="context">System design interview quiz</p><h1>Check Your Staffiness</h1>
+<p>Would your design hold up when the interviewer changes one constraint? Play five rounds of five questions. Every answer gets a <strong>Staff, Senior, or No Hire</strong> practice verdict and a reason.</p></header>
+<section class="round" aria-label="System design practice">
 <noscript>Enable JavaScript to take the quiz. Your answers are scored in your browser.</noscript>
-<form id="question" hidden>
-<div class="progress"><span id="position"></span><progress id="progress" max="5" aria-label="Question number"></progress></div>
+<div id="play" hidden>
+<div class="progress"><span id="position"></span><progress id="progress" max="25" aria-label="Questions answered"></progress></div>
 <h2 id="topic" tabindex="-1"></h2><p id="prompt"></p>
-<fieldset><legend>What would you do?</legend><div id="choices"></div></fieldset>
-<div class="actions"><button type="submit" id="next">Next question</button><button type="button" class="secondary" id="back" hidden>Back</button></div>
-</form>
-<section id="result" hidden aria-label="Your results">
-<p class="context">Your practice verdict</p><h2 id="verdict" tabindex="-1"></h2><p id="summary"></p>
-<h3>Your interview debrief</h3><div id="review"></div>
-<details><summary>How this round is scored</summary><p>Each supported decision earns one point. Staff takes at least four points, including both follow-ups on retry windows and reconnect recovery. Senior takes at least three points. Zero to two points earns No Hire for this scenario. Real interviews also assess how you explain and adapt your design.</p></details>
-<div class="study"><h3>Practice the full chat interview</h3><p>Watch the send, retry, and reconnect paths on the diagram in Vikram Santhosh’s Udemy course.</p><div class="actions"><a class="cta" href="https://www.udemy.com/course/staff-system-design-interview-part-1-feeds-chat-real-time/?couponCode=STAFF-BLACK-FRIDAY">See the visual course on Udemy</a><button type="button" class="secondary" id="restart">Try again</button></div></div>
-</section></section>
-<script src="quiz.js" defer></script></main></body></html>
+<form id="question"><fieldset><legend>Which decision would you defend?</legend><div id="choices"></div></fieldset>
+<button type="submit">Check my answer</button></form>
+<div id="feedback" hidden aria-live="polite"><p class="context">Your answer</p><p id="selected"></p><h3 id="grade" tabindex="-1"></h3><p id="reason"></p>
+<details id="compare"><summary>Compare all three answers</summary><div id="alternatives"></div></details>
+<button type="button" id="next">Next question</button></div>
+</div>
+<section id="result" hidden><p id="result-label" class="context"></p><h2 id="verdict" tabindex="-1"></h2><p id="summary"></p>
+<details><summary>How the overall verdict works</summary><p>Staff answers earn two points, Senior earns one, and No Hire earns zero. An average of at least 1.6 earns Staff; at least 0.8 earns Senior. The labels describe decisions made in this exercise.</p></details>
+<h3>Your decisions</h3><div id="review"></div><div class="actions"><button type="button" id="continue"></button></div>
+<div class="study"><h3>Practice with a visual walkthrough</h3><p>Trace a news feed, chat, or live-comments request through a system diagram in Vikram Santhosh’s Udemy course.</p>
+<a class="cta" href="https://www.udemy.com/course/staff-system-design-interview-part-1-feeds-chat-real-time/?couponCode=STAFF-BLACK-FRIDAY">See the system design course</a></div></section>
+</section></main><script src="questions.js" defer></script><script src="quiz.js" defer></script></body></html>
