@@ -2,10 +2,22 @@
 
 const el = id => document.getElementById(id);
 const byLevel = { Staff: 2, Senior: 1, 'No Hire': 0 };
-const entries = rounds.flatMap((round, roundIndex) =>
-  round.questions.map((item, withinRound) => ({round, roundIndex, withinRound, item})));
+const requestedRound = new URLSearchParams(location.search).get('round');
+const focusedRound = requestedRound && rounds.find(round => round.slug === requestedRound);
+const activeRounds = focusedRound ? [focusedRound] : rounds;
+const entries = activeRounds.flatMap((round, roundIndex) => {
+  const roundLabel = focusedRound ? round.name : 'Round ' + (roundIndex + 1) + ' · ' + round.name;
+  return round.questions.map((item, withinRound) => ({round, roundIndex, roundLabel, withinRound, item}));
+});
 const picks = [];
 let index = 0;
+
+el('progress').max = entries.length;
+if (focusedRound) {
+  document.title = focusedRound.name + ' | Check Your Staffiness';
+  el('quiz-format').textContent = 'Practice ' + entries.length + ' decisions in the ' + focusedRound.name.toLowerCase() + ' round.';
+  el('full-quiz').hidden = false;
+}
 
 function paragraph(text) {
   const p = document.createElement('p');
@@ -22,13 +34,13 @@ function showWalkthrough(link, walkthrough) {
 }
 
 function showQuestion(moveFocus = true) {
-  const { round, roundIndex, withinRound, item } = entries[index];
+  const { round, roundLabel, withinRound, item } = entries[index];
   el('result').hidden = true;
   el('play').hidden = false;
   el('question').hidden = false;
   el('feedback').hidden = true;
   el('compare').open = false;
-  el('position').textContent = 'Round ' + (roundIndex + 1) + ' · ' + round.name + ' · Question ' + (withinRound + 1) + '/5';
+  el('position').textContent = roundLabel + ' · Question ' + (withinRound + 1) + '/' + round.questions.length;
   el('progress').value = picks.length;
   el('topic').textContent = item.title;
   el('prompt').textContent = item.prompt;
@@ -71,7 +83,7 @@ el('question').addEventListener('submit', event => {
 });
 
 function showResults(overall) {
-  const {roundIndex, withinRound, round} = entries[index];
+  const {roundIndex, roundLabel, withinRound, round} = entries[index];
   const start = overall ? 0 : index - withinRound;
   const answers = picks.slice(start);
   const counts = {Staff: 0, Senior: 0, 'No Hire': 0};
@@ -81,7 +93,7 @@ function showResults(overall) {
     points += byLevel[answer.level];
   }
   const avg = points / answers.length;
-  el('result-label').textContent = overall ? 'All five rounds · Overall practice verdict' : 'Round ' + (roundIndex + 1) + ' · ' + round.name;
+  el('result-label').textContent = overall ? 'All five rounds · Overall practice verdict' : roundLabel;
   el('verdict').textContent = avg >= 1.6 ? 'Staff' : avg >= 0.8 ? 'Senior' : 'No Hire';
   el('summary').textContent = counts.Staff + ' Staff · ' + counts.Senior + ' Senior · ' + counts['No Hire'] + ' No Hire. ' + points + ' of ' + (2 * answers.length) + ' practice points.';
   showWalkthrough(el('round-walkthrough'), !overall && round.walkthrough);
@@ -94,9 +106,10 @@ function showResults(overall) {
     el('review').append(details);
   });
   const last = index === entries.length - 1;
-  el('continue').textContent = overall ? 'Play again' : last ? 'See all 25 decisions' : 'Start round ' + (roundIndex + 2);
+  const replay = overall || focusedRound;
+  el('continue').textContent = replay ? 'Play again' : last ? 'See all 25 decisions' : 'Start round ' + (roundIndex + 2);
   el('continue').onclick = () => {
-    if (overall) { index = 0; picks.length = 0; showQuestion(); }
+    if (replay) { index = 0; picks.length = 0; showQuestion(); }
     else if (last) showResults(true);
     else { index += 1; showQuestion(); }
   };

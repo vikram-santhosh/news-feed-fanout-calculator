@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.280 --> 00:00:05.530
+One tick means saved, two ticks
+means delivered, and blue means read.
+
+00:00:05.760 --> 00:00:09.050
+Each tick is a promise,
+and we'll design each one.
+
+00:00:10.099 --> 00:00:14.389
+You might say: The interesting part
+of chat isn't sending a message.
+
+00:00:14.619 --> 00:00:20.059
+It's guaranteeing that every message reaches
+every device of every member, once, in
+
+00:00:20.059 --> 00:00:24.539
+the conversation's order,
+including devices that are offline.
+
+00:00:24.539 --> 00:00:29.579
+So I'd anchor the design on a durable,
+ordered log per conversation, and treat the
+
+00:00:29.579 --> 00:00:33.909
+live push as an optimization.
+Does that framing work for you?
+
+00:00:34.959 --> 00:00:37.929
+Name the guarantee
+before the architecture.
+
+00:00:38.159 --> 00:00:41.609
+A senior candidate starts
+by drawing WebSockets.
+
+00:00:41.839 --> 00:00:46.329
+A staff candidate starts with the
+promise those WebSockets have to keep.
+
+00:00:46.559 --> 00:00:51.689
+"Every device, once, in order" is
+the sentence that decides the design.

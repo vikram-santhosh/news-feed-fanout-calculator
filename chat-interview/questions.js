@@ -226,6 +226,12 @@ const rounds = [
   },
   {
     "name": "Chat and live delivery",
+    "slug": "chat",
+    "walkthrough": {
+      "afterQuestion": 1,
+      "url": "../offline-chat-delivery/",
+      "label": "See how the sleeping laptop catches up, message by message."
+    },
     "questions": [
       {
         "title": "One tick while the recipient sleeps",

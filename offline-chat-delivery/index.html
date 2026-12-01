@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Offline Chat Delivery in a System Design Interview | Vikram Santhosh</title>
+  <meta name="description" content="A phone has message 42. A sleeping laptop has 38. Work through offline chat delivery, per-device cursors, and a lost acknowledgment in a system design interview.">
+  <link rel="canonical" href="https://vikram-santhosh.github.io/news-feed-fanout-calculator/offline-chat-delivery/">
+  <style>
+    :root { color-scheme: light; font: 17px/1.55 Inter, system-ui, sans-serif; color: #172e2b; background: #f6f8f5; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { max-width: 850px; margin: auto; padding: 42px 24px 64px; }
+    header, .prose { max-width: 68ch; }
+    h1, h2, h3, p, figure { margin: 0; }
+    h1, h2 { text-wrap: balance; }
+    h1 { font: 550 clamp(2.35rem, 6.5vw, 4.05rem)/1.04 Georgia, "Times New Roman", serif; letter-spacing: -.045em; margin: .35em 0; }
+    h2 { font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.2; letter-spacing: -.035em; }
+    h3 { font-size: 1.1rem; }
+    .context, .credit { color: #465e56; font-size: .93rem; }
+    .context { font-weight: 650; }
+    .credit { margin-top: .7rem; }
+    a { color: #0c5b48; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+    a:focus-visible, summary:focus-visible { outline: 3px solid #ab6607; outline-offset: 4px; }
+    .lab { border: 1px solid #c7d4cd; border-radius: 13px; background: #fff; padding: clamp(16px, 4vw, 30px); margin: 1.8rem 0; }
+    .lab p { margin-top: .5rem; }
+    fieldset { margin: 1.2rem 0; padding: 0; border: 0; }
+    legend { color: #40564f; font-size: .87rem; font-weight: 650; margin-bottom: .35rem; }
+    .stages { display: flex; gap: 6px; flex-wrap: wrap; }
+    .stages label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; border: 1px solid #adbbb3; border-radius: 6px; padding: 6px 10px; font-weight: 600; font-size: .88rem; }
+    .stages label:has(:checked) { background: #e0f0e6; border-color: #216247; }
+    .stages label:has(:focus-visible) { outline: 3px solid #ab6607; outline-offset: 2px; }
+    .stages input { margin: 0; accent-color: #1b674d; }
+    .timeline { width: 100%; border-collapse: collapse; table-layout: fixed; font-feature-settings: "tnum"; margin: .85rem 0; }
+    .timeline caption { text-align: left; font-size: .9rem; color: #3b5049; margin-bottom: .35rem; }
+    .timeline th, .timeline td { text-align: center; padding: .55rem .1rem; border-bottom: 1px solid #d7e1da; }
+    .timeline th:first-child { width: 26%; text-align: left; }
+    .timeline thead th { font-size: .9rem; color: #455b52; }
+    .timeline tbody th { font-size: .9rem; }
+    .timeline td { color: #125941; font-weight: 700; }
+    .timeline td.missing { color: #6a776f; }
+    .legend { font-size: .88rem; color: #4c6057; }
+    .checkpoint { background: #ecf3ed; padding: .7rem .9rem; border-left: 3px solid #2b7053; margin-top: .85rem; }
+    .checkpoint strong { display: block; }
+    .prose p, .lesson p { margin: .6rem 0 1rem; }
+    details { border-top: 1px solid #c8d6cc; padding: .8rem 0 .1rem; margin: .9rem 0 1.5rem; }
+    summary { cursor: pointer; font-weight: 700; }
+    .lesson { border-top: 1px solid #becfc3; padding-top: 1.35rem; margin-top: 1.6rem; }
+    .clip { max-width: 620px; margin-top: .85rem; }
+    .clip video { width: 100%; height: auto; display: block; border-radius: 8px; background: #172e2b; }
+    .clip figcaption { margin-top: .45rem; font-size: .9rem; color: #465e56; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center; margin: 1rem 0 0; }
+    .primary { border-radius: 6px; padding: .6rem 1rem; background: #194e3c; color: #fff; text-decoration: none; font-weight: 650; }
+    [hidden] { display: none !important; }
+    @media (max-width: 540px) { main { padding: 26px 14px 42px; } .lab { padding: 15px; } }
+    @media (max-width: 390px) { .stages { gap: 4px; } .stages label { padding: 6px; font-size: .8rem; } }
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="context">System design interview practice · Offline chat delivery</p>
+    <h1>My phone got the message. What about my laptop?</h1>
+    <p>Chen opens a chat on his laptop after a flight. His phone already has message 42. His laptop last saved message 38. You’re designing the reconnect request. What number goes in it?</p>
+    <p class="credit">A worked example from Vikram Santhosh’s <a href="https://www.udemy.com/course/staff-system-design-interview-part-1-feeds-chat-real-time/?referralCode=FD608FDB00A3D606B06E">visual staff system design interview course</a>. <a href="#watch">Watch the 52-second lesson excerpt</a>.</p>
+  </header>
+
+  <figure class="lab" aria-labelledby="lab-title">
+    <h2 id="lab-title">Trace the laptop’s first sync</h2>
+    <p>These are the last five messages in one conversation. When the laptop reconnects, watch what changes on the device and what the server learns a moment later.</p>
+    <fieldset id="controls" hidden>
+      <legend>Choose a moment</legend>
+      <div class="stages">
+        <label><input type="radio" name="stage" value="0" checked>Asleep</label>
+        <label><input type="radio" name="stage" value="1">Messages saved</label>
+        <label><input type="radio" name="stage" value="2">Server gets ACK</label>
+      </div>
+    </fieldset>
+    <table class="timeline">
+      <caption>Messages saved on each device</caption>
+      <thead><tr><th scope="col">Message</th><th scope="col">38</th><th scope="col">39</th><th scope="col">40</th><th scope="col">41</th><th scope="col">42</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Phone</th><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+        <tr id="laptop"><th scope="row">Laptop</th><td>✓</td><td class="missing">—</td><td class="missing">—</td><td class="missing">—</td><td class="missing">—</td></tr>
+      </tbody>
+    </table>
+    <p class="legend">✓ Saved on this device &nbsp; · &nbsp; — Missing</p>
+    <figcaption class="checkpoint" aria-live="polite" aria-atomic="true">
+      <strong id="server-position">Server’s cursor for the laptop: 38</strong>
+      <span id="stage-note">The laptop asks for messages after 38. Starting after the phone’s 42 would skip all four messages.</span>
+    </figcaption>
+  </figure>
+
+  <section class="prose" aria-labelledby="answer-title">
+    <h2 id="answer-title">What I’d say at the whiteboard</h2>
+    <p>“I’d keep the messages once, in conversation order. For each device, I’d remember how far it has caught up in this conversation. The laptop asks for everything after 38. With the log committed through 42, that gives it 39, 40, 41 and 42. The phone can stay at 42 throughout.”</p>
+    <p>Once those four messages are safely stored on the laptop, it acknowledges through 42. Only then does the server move the laptop’s cursor to 42. Here’s why the second step matters.</p>
+    <details>
+      <summary>The laptop saves all four. Its acknowledgment gets lost. What happens?</summary>
+      <p>The server still remembers 38, so replaying 39–42 is safe if the laptop stores each message under its conversation and sequence number. Writing message 41 again updates the same local entry. Advancing the cursor before the device saves the messages would risk silently skipping them after a crash.</p>
+    </details>
+    <h3>What do the check marks promise?</h3>
+    <p>In this design, <strong>sent</strong> means the service durably accepted the message. <strong>Delivered</strong> means at least one recipient device acknowledged it. <strong>Read</strong> requires a separate read receipt. Chen’s phone can earn a delivery tick while his laptop is still missing four messages.</p>
+    <p>If the interviewer makes the flight a six-month absence, ask how much history the service retains. A cursor can tell you what’s missing. It can’t recover messages the service has already deleted. The reconnect protocol needs an explicit history-reset response for that case.</p>
+  </section>
+
+  <section class="lesson" id="watch" aria-labelledby="watch-title">
+    <h2 id="watch-title">How I’d open the chat design interview</h2>
+    <figure class="clip">
+      <video controls playsinline preload="metadata" width="1280" height="720" poster="chat-preview.jpg" aria-labelledby="watch-title" aria-describedby="clip-caption">
+        <source src="chat-preview.mp4" type="video/mp4">
+        <track kind="captions" src="chat-preview.en.vtt" srclang="en" label="English">
+        <a href="chat-preview.mp4">Watch the lesson excerpt</a>.
+      </video>
+      <figcaption id="clip-caption">52 seconds from the course. What does a delivery tick promise when one of your devices is offline?</figcaption>
+    </figure>
+  </section>
+
+  <section class="lesson" aria-labelledby="lesson-title">
+    <h2 id="lesson-title">Try the next chat decision</h2>
+    <p>Can a server promise delivery while the recipient is asleep? Practice this and four related decisions in the chat round, with feedback after each answer.</p>
+    <div class="actions">
+      <a class="primary" href="../chat-interview/?round=chat#quiz">Practice the 5 chat questions</a>
+      <a href="https://www.udemy.com/course/staff-system-design-interview-part-1-feeds-chat-real-time/?referralCode=FD608FDB00A3D606B06E">Preview the course on Udemy</a>
+    </div>
+  </section>
+</main>
+<script>
+  const moments = [
+    { saved: 38, acknowledged: 38, note: 'The laptop asks for messages after 38. Starting after the phone’s 42 would skip all four messages.' },
+    { saved: 42, acknowledged: 38, note: 'The laptop has saved 39–42. Until its acknowledgment arrives, the server still remembers 38.' },
+    { saved: 42, acknowledged: 42, note: 'The server records 42 for this laptop and conversation. Its next sync can start after 42.' }
+  ];
+  const controls = document.getElementById('controls');
+  const cells = document.querySelectorAll('#laptop td');
+  function showMoment(index) {
+    const moment = moments[index];
+    cells.forEach((cell, i) => {
+      const saved = 38 + i <= moment.saved;
+      cell.textContent = saved ? '✓' : '—';
+      cell.classList.toggle('missing', !saved);
+    });
+    document.getElementById('server-position').textContent = 'Server’s cursor for the laptop: ' + moment.acknowledged;
+    document.getElementById('stage-note').textContent = moment.note;
+  }
+  controls.addEventListener('change', event => showMoment(Number(event.target.value)));
+  controls.hidden = false;
+  showMoment(Number(controls.querySelector(':checked').value));
+</script>
+</body>
+</html>
