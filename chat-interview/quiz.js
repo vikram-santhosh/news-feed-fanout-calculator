@@ -1,6 +1,11 @@
 'use strict';
 
 const el = id => document.getElementById(id);
+const couponOffer = el('coupon-offer');
+if (couponOffer) {
+  const expiresAt = couponOffer.querySelector('time').dateTime;
+  couponOffer.hidden = Date.now() >= Date.parse(expiresAt);
+}
 const byLevel = { Staff: 2, Senior: 1, 'No Hire': 0 };
 const requestedRound = new URLSearchParams(location.search).get('round');
 const focusedRound = requestedRound && rounds.find(round => round.slug === requestedRound);
